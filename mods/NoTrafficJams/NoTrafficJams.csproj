@@ -1,0 +1,123 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Configurations>Debug;Release</Configurations>
+
+    <AssemblyName>NoTrafficJams</AssemblyName>
+    <RootNamespace>NoTrafficJams</RootNamespace>
+    <Version>1.0.0</Version>
+    <Title>No Traffic Jams</Title>
+    <Authors>EXERIN</Authors>
+    <Description>Reduces traffic jams by making car travel expensive and removing dummy traffic.</Description>
+    <PublishConfigurationPath>Properties\PublishConfiguration.xml</PublishConfigurationPath>
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
+
+    <!--
+      Game folder. Set it in one of these ways:
+        1. dotnet build -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\Cities Skylines II"
+        2. Environment variable CSII_GAMEDIR or CSII_INSTALLATIONPATH.
+        3. Change the default path below.
+      The folder must contain Cities2.exe and Cities2_Data\Managed\Game.dll.
+    -->
+    <GameDir Condition="'$(GameDir)' == '' AND '$(CSII_GAMEDIR)' != ''">$(CSII_GAMEDIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == '' AND '$(CSII_INSTALLATIONPATH)' != ''">$(CSII_INSTALLATIONPATH)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Cities Skylines II</GameDir>
+
+    <ManagedDir>$(GameDir)\Cities2_Data\Managed</ManagedDir>
+    <ToolchainDir>$(GameDir)\Cities2_Data\Content\Game\.ModdingToolchain</ToolchainDir>
+
+    <!-- Local installation. Set DeployToLocalMods=false to only build the DLL. -->
+    <DeployToLocalMods Condition="'$(DeployToLocalMods)' == ''">true</DeployToLocalMods>
+    <LocalLowDir>$(USERPROFILE)\AppData\LocalLow</LocalLowDir>
+    <LocalModsDir>$(LocalLowDir)\Colossal Order\Cities Skylines II\Mods</LocalModsDir>
+    <LocalModDir>$(LocalModsDir)\NoTrafficJams</LocalModDir>
+  </PropertyGroup>
+
+  <!-- Use the official modding toolchain when it is installed with the game. -->
+  <Import Project="$(ToolchainDir)\Mod.props" Condition="Exists('$(ToolchainDir)\Mod.props')" />
+
+  <!-- Reference assemblies for net48, so the .NET SDK can build without the targeting pack. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Game assemblies are referenced from the installed game and are never copied to the output. -->
+  <ItemGroup>
+    <Reference Include="Game">
+      <HintPath>$(ManagedDir)\Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Colossal.Core">
+      <HintPath>$(ManagedDir)\Colossal.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Colossal.Logging">
+      <HintPath>$(ManagedDir)\Colossal.Logging.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Colossal.IO.AssetDatabase">
+      <HintPath>$(ManagedDir)\Colossal.IO.AssetDatabase.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Colossal.Mathematics">
+      <HintPath>$(ManagedDir)\Colossal.Mathematics.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Colossal.Localization">
+      <HintPath>$(ManagedDir)\Colossal.Localization.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Colossal.UI">
+      <HintPath>$(ManagedDir)\Colossal.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Colossal.UI.Binding">
+      <HintPath>$(ManagedDir)\Colossal.UI.Binding.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.Entities">
+      <HintPath>$(ManagedDir)\Unity.Entities.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.Collections">
+      <HintPath>$(ManagedDir)\Unity.Collections.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.Mathematics">
+      <HintPath>$(ManagedDir)\Unity.Mathematics.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.Burst">
+      <HintPath>$(ManagedDir)\Unity.Burst.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- This mod uses classic systems and needs no Unity.Entities source generators. -->
+  <ItemGroup>
+    <Analyzer Remove="@(Analyzer)" />
+  </ItemGroup>
+
+  <Target Name="CheckGameInstall" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(ManagedDir)\Game.dll')"
+           Text="Game.dll was not found at '$(ManagedDir)'. Install Cities: Skylines II or pass its folder: dotnet build -c Release -p:GameDir=&quot;D:\SteamLibrary\steamapps\common\Cities Skylines II&quot;" />
+    <Message Importance="high" Text="Building NoTrafficJams against $(ManagedDir)" />
+  </Target>
+
+  <!-- Copy the built mod into the local Cities: Skylines II mods folder when it exists. -->
+  <Target Name="DeployNoTrafficJams" AfterTargets="Build"
+          Condition="'$(DeployToLocalMods)' == 'true' AND '$(OS)' == 'Windows_NT' AND Exists('$(LocalModsDir)')">
+    <MakeDir Directories="$(LocalModDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(LocalModDir)" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\mod.json" DestinationFolder="$(LocalModDir)" />
+    <Message Importance="high" Text="Installed NoTrafficJams to $(LocalModDir)" />
+  </Target>
+
+</Project>

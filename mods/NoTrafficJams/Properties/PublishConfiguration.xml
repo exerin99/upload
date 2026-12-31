@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Publish>
+  <!-- ModId stays empty until the mod is published on Paradox Mods for the first time. -->
+  <ModId Value="" />
+
+  <DisplayName Value="No Traffic Jams" />
+  <ShortDescription Value="Reduces traffic jams by making car travel expensive and removing dummy traffic." />
+
+  <LongDescription>
+# No Traffic Jams
+
+No Traffic Jams reduces road congestion in Cities: Skylines II with two simple mechanisms.
+
+* **No personal cars (strong mode)** makes car travel 50 times more expensive in pathfinding. Residents choose public transport, walking or cycling when such a route exists. Delivery, service and emergency vehicles keep driving.
+* **Car travel cost** slider (100% to 10000%) sets a softer car cost multiplier when strong mode is off.
+* **Reduce dummy traffic** stops random background cars that come from outside connections and are not tied to residents.
+
+All options can be changed in Options - Mods. Changes apply to new pathfinding requests after a short delay.
+
+This mod is not affiliated with Colossal Order or Paradox Interactive.
+  </LongDescription>
+
+  <Thumbnail Value="" />
+  <Screenshot Value="" />
+
+  <Tag Value="Code Mod" />
+  <Tag Value="Traffic" />
+
+  <ForumLink Value="" />
+
+  <ModVersion Value="1.0.0" />
+  <GameVersion Value="1.*" />
+
+  <Dependency Id="" />
+  <RequiredDLC Value="" />
+
+  <ChangeLog>
+- Initial version.
+  </ChangeLog>
+
+  <ExternalLink Type="github" Url="https://github.com/exerin99/upload" />
+
+  <AccessLevel Value="Public" />
+</Publish>
